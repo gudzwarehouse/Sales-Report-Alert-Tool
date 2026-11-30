@@ -284,7 +284,7 @@ def evaluate_1h(
         severity = _severity_for_threshold(threshold, buckets, "sku_threshold")
         items = _sku_breach_items(matched, stats)
         send_alert(
-            f"[1h TH] [{severity}] CA Sales - Orders {period}",
+            f"[SKU TH] [{severity}] {period} CA Sales - Orders [1h]",
             _format_sku_alert_body(threshold, items),
             to=recipients,
             html_body=render_product_breach_html(
@@ -313,7 +313,7 @@ def evaluate_1h(
         severity = _severity_for_threshold(threshold, buckets, "total_threshold")
         totals = _window_totals(stats, total)
         send_alert(
-            f"[1h TH] [{severity}] CA Sales - Orders {period_total} (Total: {total})",
+            f"[Order TH] [{severity}] {period_total} CA Sales - Orders (Total: {total}) [1h]",
             _format_total_alert_body(threshold, total, totals),
             to=recipients,
             html_body=render_product_breach_html(
@@ -359,7 +359,7 @@ def evaluate_4h(
         severity = _severity_for_threshold(threshold, buckets, "sku_threshold")
         items = _sku_breach_items(matched, stats)
         send_alert(
-            f"[4h TH] [{severity}] CA Sales - Orders {period}",
+            f"[SKU TH] [{severity}] {period} CA Sales - Orders [4h]",
             _format_sku_alert_body(threshold, items),
             to=recipients,
             html_body=render_product_breach_html(
@@ -388,7 +388,7 @@ def evaluate_4h(
         severity = _severity_for_threshold(threshold, buckets, "total_threshold")
         totals = _window_totals(stats, total)
         send_alert(
-            f"[4h TH] [{severity}] CA Sales - Orders {period} (Total: {total})",
+            f"[Order TH] [{severity}] {period} CA Sales - Orders (Total: {total}) [4h]",
             _format_total_alert_body(threshold, total, totals),
             to=recipients,
             html_body=render_product_breach_html(

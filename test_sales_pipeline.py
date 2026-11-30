@@ -109,8 +109,8 @@ def test_run_1h_check_sends_sku_and_total_alerts_and_deletes_file(tmp_path):
 
     assert not path.exists()  # 1h file is deleted after processing
     subjects = [s for s, _, _ in sent]
-    assert any("[1h TH]" in s and "Orders last hour" in s for s in subjects)  # per-SKU alert
-    assert any("[1h TH]" in s and "Orders last 1 hour (Total:" in s for s in subjects)  # total alert
+    assert any(s.startswith("[SKU TH]") and "last hour CA Sales" in s for s in subjects)  # per-SKU alert
+    assert any(s.startswith("[Order TH]") and "last 1 hour CA Sales - Orders (Total:" in s for s in subjects)  # total alert
     assert all(to == EMAIL_ONLY for _, _, to in sent)
 
 
@@ -126,7 +126,7 @@ def test_run_1h_check_crossing_higher_threshold_includes_sms_recipients(tmp_path
         send_alert=lambda subject, body, *, to, html_body=None: sent.append((subject, body, to)),
     )
 
-    sku_alert = next(s for s in sent if "Orders last hour" in s[0] and "(Total:" not in s[0])
+    sku_alert = next(s for s in sent if s[0].startswith("[SKU TH]") and "last hour" in s[0])
     assert "[HIGH]" in sku_alert[0]  # 7 >= 6-threshold bucket -> HIGH severity
     assert sku_alert[2] == EMAIL_PLUS_SMS  # ...and SMS/call addresses included
 
@@ -158,8 +158,8 @@ def test_evaluate_1h_sends_sku_and_total_alerts_from_rows_directly():
     )
 
     subjects = [s for s, _, _ in sent]
-    assert any("[1h TH]" in s and "Orders last hour" in s for s in subjects)
-    assert any("[1h TH]" in s and "Orders last 1 hour (Total:" in s for s in subjects)
+    assert any(s.startswith("[SKU TH]") and "last hour CA Sales" in s for s in subjects)
+    assert any(s.startswith("[Order TH]") and "last 1 hour CA Sales - Orders (Total:" in s for s in subjects)
     assert all(to == EMAIL_ONLY for _, _, to in sent)
 
 
@@ -174,7 +174,7 @@ def test_evaluate_4h_sends_sku_and_total_alerts_from_rows_directly():
     )
 
     subjects = [s for s, _, _ in sent]
-    assert any("[4h TH]" in s and "Orders last 4 hours" in s for s in subjects)
+    assert any(s.startswith("[SKU TH]") and "last 4 hours CA Sales" in s for s in subjects)
 
 
 def test_evaluate_1h_sends_html_body_alongside_text():
@@ -189,7 +189,7 @@ def test_evaluate_1h_sends_html_body_alongside_text():
     )
 
     assert all(html is not None and "<html" in html for _, html in sent)
-    sku_alert_html = next(html for subject, html in sent if "Orders last hour" in subject and "(Total:" not in subject)
+    sku_alert_html = next(html for subject, html in sent if subject.startswith("[SKU TH]") and "last hour" in subject)
     assert "OUR-1" in sku_alert_html  # the flagged SKU appears in the HTML table
     assert "Widget" in sku_alert_html  # product name/title shown
     assert "£50.00" in sku_alert_html  # sales value (10 orders x 1 qty x £5.00)
@@ -212,7 +212,7 @@ def test_evaluate_1h_sku_alert_shows_channel_breakdown():
         send_alert=lambda subject, body, *, to, html_body=None: sent.append((subject, body, html_body)),
     )
 
-    sku_alert = next((s, b, h) for s, b, h in sent if "Orders last hour" in s and "(Total:" not in s)
+    sku_alert = next((s, b, h) for s, b, h in sent if s.startswith("[SKU TH]") and "last hour" in s)
     _, text_body, html_body = sku_alert
     assert "Amazon UK (7)" in html_body
     assert "Temu UK (3)" in html_body
@@ -296,13 +296,13 @@ def test_alert_subjects_show_window_range():
     evaluate_1h(rows, {"ON1": "OUR1"}, cfg, set(), send, window_range="13:00-14:00")
     evaluate_4h(rows, {"ON1": "OUR1"}, cfg, set(), send, window_range="08:00-12:00")
     assert [s for s, _ in sent] == [
-        "[1h TH] [HIGH] CA Sales - Orders 13:00-14:00",
-        "[1h TH] [HIGH] CA Sales - Orders 13:00-14:00 (Total: 3)",
-        "[4h TH] [HIGH] CA Sales - Orders 08:00-12:00",
-        "[4h TH] [HIGH] CA Sales - Orders 08:00-12:00 (Total: 3)",
+        "[SKU TH] [HIGH] 13:00-14:00 CA Sales - Orders [1h]",
+        "[Order TH] [HIGH] 13:00-14:00 CA Sales - Orders (Total: 3) [1h]",
+        "[SKU TH] [HIGH] 08:00-12:00 CA Sales - Orders [4h]",
+        "[Order TH] [HIGH] 08:00-12:00 CA Sales - Orders (Total: 3) [4h]",
     ]
     assert "UTC" not in "".join(s + h for s, h in sent)
     assert "Orders 08:00-12:00 -- SKU threshold breach" in sent[2][1]
     sent.clear()
     evaluate_1h(rows, {"ON1": "OUR1"}, cfg, set(), send)  # no range: unchanged wording
-    assert sent[0][0] == "[1h TH] [HIGH] CA Sales - Orders last hour"
+    assert sent[0][0] == "[SKU TH] [HIGH] last hour CA Sales - Orders [1h]"
