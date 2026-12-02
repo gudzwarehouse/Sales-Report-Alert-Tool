@@ -17,6 +17,8 @@ import datetime
 import json
 from pathlib import Path
 
+from ca_orders_client import BLOCK_OFFSET_HOURS
+
 STATE_PATH = Path(__file__).parent / "state" / "alert_state.json"
 KEEP_DAYS = 3
 
@@ -25,9 +27,10 @@ def slot_key(window_label: str, window_end: datetime.datetime) -> str:
     """1h: the hour the window ends at. 4h: the 4-hour block the window's last
     completed hour falls in (rolling windows ending 09:00..12:00 -> block 08-12)."""
     if window_label == "4h":
-        last_hour = window_end - datetime.timedelta(hours=1)
-        block = last_hour.hour // 4 * 4
-        return f"4h@{last_hour:%Y-%m-%d}T{block:02d}"
+        offset = datetime.timedelta(hours=BLOCK_OFFSET_HOURS)
+        shifted = window_end - datetime.timedelta(hours=1) - offset
+        start = shifted.replace(hour=shifted.hour // 4 * 4) + offset  # real block start, e.g. 09
+        return f"4h@{start:%Y-%m-%dT%H}"
     return f"1h@{window_end:%Y-%m-%dT%H}"
 
 

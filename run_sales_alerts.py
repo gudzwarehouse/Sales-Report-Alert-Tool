@@ -103,9 +103,9 @@ def _check_window(
 
 
 def _slot_label(window_minutes: int, align_hours: int = 1) -> str:
-    """Exact window range as "09:00-13:00" (UTC)."""
+    """Exact window range with its start date, e.g. "02 Dec 09:00-13:00" (UTC)."""
     start, end = ca_orders_client.window_bounds(window_minutes, align_hours)
-    return f"{start:%H:%M}-{end:%H:%M}"
+    return f"{start:%d %b} {start:%H:%M}-{end:%H:%M}"
 
 
 def _range_text(window_minutes: int, align_hours: int = 1) -> str:
@@ -198,7 +198,7 @@ def main() -> None:
             "4h_roll", 240, eval_4h_roll, lookup, config, exceptions, lambda *a, **k: None)
         sku_titles.update_from_rows(rows_4h, lookup)  # product names for the Excluded SKUs page
 
-        # 4h, check B: the EMAIL alert. Fixed blocks 00-04, 04-08, ... (UTC),
+        # 4h, check B: the EMAIL alert. Fixed blocks 01-05, 05-09, ... (UTC),
         # evaluated once, at the first run after a block ends (a missed run
         # self-heals on the next one); each alert emails once per block.
         state_4h = make_alert_state("4h", 240, align_hours=4)

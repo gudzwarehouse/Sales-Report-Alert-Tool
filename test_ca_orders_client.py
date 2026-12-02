@@ -194,10 +194,13 @@ def test_windows_wait_for_settle_delay(monkeypatch):
     ca = _fake_now(monkeypatch, 13, 10)
     start, end = ca.window_bounds(60)
     assert (start.hour, end.hour) == (12, 13)
+    ca = _fake_now(monkeypatch, 13, 10)
+    assert tuple(b.hour for b in ca.window_bounds(240, 4)) == (9, 13)  # blocks 01/05/09/13/17/21
     ca = _fake_now(monkeypatch, 12, 10)
-    assert tuple(b.hour for b in ca.window_bounds(240, 4)) == (8, 12)
+    assert tuple(b.hour for b in ca.window_bounds(240, 4)) == (5, 9)
+    ca = _fake_now(monkeypatch, 1, 10)
+    assert tuple(b.hour for b in ca.window_bounds(240, 4)) == (21, 1)
     ca = _fake_now(monkeypatch, 11, 10)
-    assert tuple(b.hour for b in ca.window_bounds(240, 4)) == (4, 8)
     assert tuple(b.hour for b in ca.window_bounds(240)) == (7, 11)  # rolling 4h
 
 

@@ -131,6 +131,9 @@ def _get_orders_page(
 WINDOW_DATE_FIELD = "ImportDateUtc"
 DEFAULT_SETTLE_MINUTES = 0
 
+# Multi-hour (4h) email blocks are offset: 01-05, 05-09, 09-13, 13-17, 17-21, 21-01 (UTC).
+BLOCK_OFFSET_HOURS = 1
+
 
 def settle_minutes() -> int:
     try:
@@ -142,11 +145,14 @@ def settle_minutes() -> int:
 def window_bounds(window_minutes: int, align_hours: int = 1) -> tuple[datetime, datetime]:
     """(start, end) UTC of the window fetch_recent_order_rows queries: ends at
     the last ``align_hours`` boundary (1 = whole hour; 4 = 4-hour block
-    00/04/08/12/16/20) that is at least settle_minutes() old. E.g. with the
+    01/05/09/13/17/21, see BLOCK_OFFSET_HOURS) that is at least settle_minutes() old. E.g. with the
     default 0, a run at 13:10 reads 12:00-13:00 and the 4h block 08-12."""
     end = (datetime.now(timezone.utc) - timedelta(minutes=settle_minutes())).replace(
         minute=0, second=0, microsecond=0)
-    end = end.replace(hour=end.hour // align_hours * align_hours)
+    if align_hours > 1:
+        shifted = end - timedelta(hours=BLOCK_OFFSET_HOURS)
+        shifted = shifted.replace(hour=shifted.hour // align_hours * align_hours)
+        end = shifted + timedelta(hours=BLOCK_OFFSET_HOURS)
     return end - timedelta(minutes=window_minutes), end
 
 

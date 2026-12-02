@@ -22,7 +22,7 @@ _HIT_PREFIX = "SKU threshold hit: "
 _TOTAL_PREFIX = "Total threshold hit: "
 _WINDOW_NAMES = {
     "1h": "1-hour",
-    "4h": "4-hour block (email alert, 00-04 / 04-08 / ...)",
+    "4h": "4-hour block (email alert, 01-05 / 05-09 / ...)",
     "4h_roll": "4-hour rolling, between block checks (no email)",
 }
 _WINDOW_OK_RE =re.compile(r"^\[(?P<window>\w+)\] OK on attempt \d+: (?P<count>\d+) order line")

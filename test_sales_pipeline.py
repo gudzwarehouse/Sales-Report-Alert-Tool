@@ -270,9 +270,10 @@ def test_alerts_sent_once_per_slot(tmp_path):
 def test_4h_slot_blocks():
     import datetime
     import alert_state
-    keys = {alert_state.slot_key("4h", datetime.datetime(2026, 11, 20, h)) for h in (9, 10, 11, 12)}
-    assert len(keys) == 1
-    assert alert_state.slot_key("4h", datetime.datetime(2026, 11, 20, 13)) != next(iter(keys))
+    keys = {alert_state.slot_key("4h", datetime.datetime(2026, 11, 20, h)) for h in (10, 11, 12, 13)}
+    assert keys == {"4h@2026-11-20T09"}  # block 09-13
+    assert alert_state.slot_key("4h", datetime.datetime(2026, 11, 20, 14)) == "4h@2026-11-20T13"
+    assert alert_state.slot_key("4h", datetime.datetime(2026, 11, 20, 1)) == "4h@2026-11-19T21"  # block 21-01
 
 
 def test_alert_state_instances_do_not_overwrite_each_other(tmp_path):

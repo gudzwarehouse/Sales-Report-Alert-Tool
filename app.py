@@ -154,7 +154,7 @@ _require_passcode()
 WINDOW_LABELS = {"1h": "1-hour window", "4h": "4-hour window"}
 WINDOW_HINTS = {
     "1h": "Orders arriving in ChannelAdvisor in each clock hour. Alerts once per hour.",
-    "4h": "Fixed 4-hour blocks (00-04, 04-08, ...). Alerts once per block.",
+    "4h": "Fixed 4-hour blocks (01-05, 05-09, ...). Alerts once per block.",
 }
 
 try:
@@ -368,7 +368,7 @@ with tab_overview:
             """
 - Orders are counted by **arrival time in ChannelAdvisor**, per our SKU.
 - **1-hour alerts:** once per clock hour.
-- **4-hour alerts:** once per fixed block (00-04, 04-08, ...).
+- **4-hour alerts:** once per fixed block (01-05, 05-09, ...).
 - A daily summary email lists every threshold hit, including excluded SKUs.
 - The higher bucket also notifies the SMS / phone-call addresses.
 """

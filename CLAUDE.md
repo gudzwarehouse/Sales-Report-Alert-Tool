@@ -303,6 +303,6 @@ block 08-12. Samples of the old alerts: `docs/vba_alert_samples.md`.
 
 Task Scheduler runs `run_scheduler.bat` hourly (a few minutes past the hour is
 fine now that windows are import-time based). 1h alerts: once per hourly slot.
-4h: a fixed-block EMAIL check (00-04, 04-08, ... UTC; once per block, state in
+4h: a fixed-block EMAIL check (01-05, 05-09, ... UTC; once per block, state in
 `state/alert_state.json`) plus a rolling 4h check every run that never emails
 and only feeds the daily summary (last 24h, per-window sections).
